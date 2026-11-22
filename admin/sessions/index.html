@@ -149,6 +149,9 @@ svg.links{position:absolute;overflow:visible;pointer-events:none;left:0;top:0}
 .panel h2{margin:6px 30px 4px 0;font-size:19px;overflow-wrap:anywhere}
 .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:8px;color:var(--muted)}
 .st{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rcb{padding:3px 10px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--text)}
+.rcb.on{border-color:var(--mint);color:var(--mint)}
+.rcb:disabled{color:var(--dim);cursor:default}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .d-run{background:var(--mint)}.d-wait{background:var(--orange)}.d-idle{background:var(--dim)}
 .pb{flex:1;overflow:auto;padding:4px 18px 10px}
@@ -793,7 +796,7 @@ function openSession(id) {
   const par = s.parent && S.find(x => x.id === s.parent);
   $('pg').innerHTML = `<i class="dot" style="background:${g.c};border-radius:2px"></i>${esc(g.name.toUpperCase())}${par ? ' · 갈래 ← ' + esc(par.title) : ''}`;
   $('pt').textContent = s.title;
-  $('ps').innerHTML = `<i class="dot d-${s.st}"></i>${stTxt[s.st]}${s.live ? ' · 앱에서 열려 있음' : ''} · ${ago(s.last)} · ${esc(s.model || '')} · ${esc(s.mode || '')} · <a href="${appLink(id)}">앱에서 열기</a>`;
+  $('ps').innerHTML = `<i class="dot d-${s.st}"></i>${stTxt[s.st]}${s.live ? ' · 앱에서 열려 있음' : ''} · ${ago(s.last)} · ${esc(s.model || '')} · ${esc(s.mode || '')} · <a href="${appLink(id)}">앱에서 열기</a>${rcBtn(s)}`;
   const L = cmdsOf(id).slice().reverse();
   const oldTv = TALK.id === id ? $('talk') : null, keepTop = oldTv ? oldTv.scrollTop : null;
   watchTalk(id);
@@ -846,7 +849,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-22c';
+const PAGE_VER = '2026-11-22d';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -1116,19 +1119,46 @@ function ctxMove(s) {
   if (!list.childElementCount) el.append(ctxEl('p', { textContent: '옮길 묶음이 없습니다 — 앱 사이드바에서 묶음을 먼저 만들어 주세요' }));
   ctxPlace(CTX.x, CTX.y); list.querySelector('button:not([disabled])')?.focus();
 }
+/* 원격 연결 전환 (11-22 오너 «끄기랑 전환되게») — 켜짐 · 꺼짐은 앱 파일에 믿을 만하게 남지 않아(bridgeSessionIds 는 꺼진 세션에도 있다)
+ * 이 세션의 마지막 원격 지시(commands 의 manage.op 'rc')로 정한다. 실패한 지시는 건너뛰고, PA 답 첫 줄이 off/unavailable 이면 그대로 따른다 */
+const tms = c => c.createdAt && c.createdAt.toMillis ? c.createdAt.toMillis() : Date.now();
+function rcState(id) {
+  const list = CMDS.filter(c => c.manage && c.manage.op === 'rc' && c.manage.id === id && c.state !== 'cancelled').sort((a, b) => tms(b) - tms(a));
+  for (const c of list) {
+    if (['sent', 'received', 'queued', 'working'].includes(c.state)) return { busy: true, on: !!c.manage.on };
+    if (c.state === 'failed') continue;
+    const r = String(c.reply || '').toLowerCase();
+    if (/\bunavailable\b/.test(r)) return { on: false, na: true };
+    if (/\boff\b/.test(r)) return { on: false };
+    if (/\b(on|connecting)\b/.test(r)) return { on: true };
+    return { on: !!c.manage.on };
+  }
+  return { on: false, unknown: true };
+}
+function rcBtn(s) {
+  const r = rcState(s.id);
+  const t = r.busy ? (r.on ? '원격 켜는 중' : '원격 끄는 중') : r.on ? '원격 켜짐 · 끄기' : r.na ? '원격 안 됨 · 다시 켜기' : '원격 켜기';
+  return ` · <button type="button" class="rcb ${r.on && !r.busy ? 'on' : ''}" data-rc="${s.id}" data-on="${r.on ? 1 : 0}" ${r.busy ? 'disabled' : ''}>${t}</button>`;
+}
+$('ps').addEventListener('click', e => {
+  const b = e.target.closest('[data-rc]'); if (!b || b.disabled) return;
+  const s = S.find(x => x.id === b.dataset.rc); if (!s) return;
+  b.disabled = true; manage(s, 'rc', { on: b.dataset.on !== '1' });
+});
 async function manage(s, op, a) {
   const pa = secretary();
   if (!pa) { toast('PA 세션을 찾지 못했습니다 — 세션 화면에 «PA» 가 있어야 합니다'); return; }
   const who = `세션 «${s.title}» (${s.id})`;
   const what = op === 'rename' ? `${who} 의 이름을 «${a.title}» 으로 바꿔 주세요. mcp__ccd_session_mgmt__set_session_title 을 쓰세요.`
     : op === 'archive' ? `${who} 를 보관해 주세요. mcp__ccd_session_mgmt__archive_session 을 쓰세요.`
+    : op === 'rc' ? `${who} 의 원격 연결(Remote Control)을 ${a.on ? '켜' : '꺼'} 주세요. mcp__ccd_session_mgmt__set_remote_control 을 session_id ${s.id} · enabled ${a.on} 로 쓰고, 도구가 돌려준 상태(on · off · connecting · unavailable)를 답 첫 줄에 그대로 적어 주세요.`
     : `${who} 를 앱 사이드바 묶음 «${a.groupName}» (묶음 id ${a.group}) 으로 옮겨 주세요. mcp__ccd_sidebar__move_sessions 를 쓰세요.`;
-  const text = `[세션 관리 — 오너가 홈페이지 세션 화면에서 우클릭으로 고르고 확인함]\n${what}\n`
+  const text = `[세션 관리 — 오너가 홈페이지 세션 화면에서 ${op === 'rc' ? '단추를 눌러' : '우클릭으로 고르고'} 확인함]\n${what}\n`
     + `도구가 불러져 있지 않으면 ToolSearch 로 불러 쓰세요. 다른 일은 하지 말고, 결과를 한 줄로 답해 주세요. 업무보고는 보내지 않아도 됩니다.`;
   closeCtx();
   try {
     await fs.collection('commands').add({ to: { kind: 'session', id: pa.id }, text, report: false, state: 'sent', createdAt: firebase.firestore.FieldValue.serverTimestamp(), from: 'sessions-page', manage: { op, id: s.id, ...a } });
-    toast(`PA 에게 맡겼습니다 — ${op === 'rename' ? '이름 바꾸기' : op === 'archive' ? '보관' : '묶음 옮기기'}는 PA 가 하면 세션 화면에 곧 반영됩니다`);
+    toast(op === 'rc' ? `PA 에게 맡겼습니다 — 원격 연결 ${a.on ? '켜기' : '끄기'}는 PA 가 하면 단추가 바뀝니다` : `PA 에게 맡겼습니다 — ${op === 'rename' ? '이름 바꾸기' : op === 'archive' ? '보관' : '묶음 옮기기'}는 PA 가 하면 세션 화면에 곧 반영됩니다`);
   } catch (e) { toast('보내지 못했습니다: ' + (e.code || e.message)); }
 }
 addEventListener('pointerdown', e => { if (!$('ctx').hidden && !e.target.closest('#ctx')) closeCtx(); }, true);
