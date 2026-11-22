@@ -279,6 +279,7 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   .pb{padding:4px 16px 10px}
   .cv{max-height:56vh}
   .cv.one{max-height:none}
+  .vc{z-index:40}   /* 음성 카드는 화면 전체 세션 위에 */
   .cp{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
   textarea{min-height:44px;font-size:16px}
   .panel h4,.gp{font-family:var(--sans);letter-spacing:.02em}
@@ -845,7 +846,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-22b';
+const PAGE_VER = '2026-11-22c';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -1002,7 +1003,7 @@ function refreshPanel() {
 function closePanel() { $('panel').classList.remove('open', 'full'); cur = null; stopTalk(); markSel(); }
 // 폰은 세션 카드를 열 때 기록을 한 칸 쌓는다 — 폰 뒤로 가기가 페이지를 떠나지 않고 카드만 닫는다 (11-22 오너)
 let histOpen = false;
-function pushPanelHist() { if (!MOB() || histOpen) return; try { history.pushState({ wmwPanel: 1 }, ''); histOpen = true; } catch (_) {} }
+function pushPanelHist() { if (!MOB() || histOpen) return; try { if (history.state && history.state.wmwPanel) { histOpen = true; return; } history.pushState({ wmwPanel: 1 }, ''); histOpen = true; } catch (_) {} }   // 새 판으로 다시 불러온 뒤에는 그 칸을 이어 쓴다
 $('px').onclick = () => { if (histOpen) { history.back(); return; } closePanel(); };
 addEventListener('popstate', () => { if (!histOpen) return; histOpen = false; if ($('panel').classList.contains('open')) closePanel(); });
 // PC 카드 폭 — 왼쪽 가장자리를 끌어 바꾸고, 이 브라우저에 기억한다 (2026-11-15 오너 «세션 카드 가로로 늘리기»)
