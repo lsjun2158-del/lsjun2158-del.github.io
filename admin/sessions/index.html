@@ -152,6 +152,7 @@ svg.links{position:absolute;overflow:visible;pointer-events:none;left:0;top:0}
 .rcb{padding:3px 10px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--text)}
 .rcb.on{border-color:var(--mint);color:var(--mint)}
 .rcb:disabled{color:var(--dim);cursor:default}
+.rch{font-size:11.5px;color:var(--dim)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .d-run{background:var(--mint)}.d-wait{background:var(--orange)}.d-idle{background:var(--dim)}
 .pb{flex:1;overflow:auto;padding:4px 18px 10px}
@@ -849,7 +850,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-22d';
+const PAGE_VER = '2026-11-22e';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -1128,6 +1129,9 @@ function rcState(id) {
     if (['sent', 'received', 'queued', 'working'].includes(c.state)) return { busy: true, on: !!c.manage.on };
     if (c.state === 'failed') continue;
     const r = String(c.reply || '').toLowerCase();
+    // PA 답 둘째 줄 «지금 상태: remoteControlActive=…» — list_sessions 로 읽은 실제 상태가 가장 정확하다 (11-22 PA)
+    const act = /remotecontrolactive\s*=\s*(true|false)/.exec(r);
+    if (act) return { on: act[1] === 'true', na: act[1] === 'false' && !!c.manage.on };
     if (/\bunavailable\b/.test(r)) return { on: false, na: true };
     if (/\boff\b/.test(r)) return { on: false };
     if (/\b(on|connecting)\b/.test(r)) return { on: true };
@@ -1138,7 +1142,8 @@ function rcState(id) {
 function rcBtn(s) {
   const r = rcState(s.id);
   const t = r.busy ? (r.on ? '원격 켜는 중' : '원격 끄는 중') : r.on ? '원격 켜짐 · 끄기' : r.na ? '원격 안 됨 · 다시 켜기' : '원격 켜기';
-  return ` · <button type="button" class="rcb ${r.on && !r.busy ? 'on' : ''}" data-rc="${s.id}" data-on="${r.on ? 1 : 0}" ${r.busy ? 'disabled' : ''}>${t}</button>`;
+  return ` · <button type="button" class="rcb ${r.on && !r.busy ? 'on' : ''}" data-rc="${s.id}" data-on="${r.on ? 1 : 0}" ${r.busy ? 'disabled' : ''}>${t}</button>`
+    + (!r.on && !r.busy ? '<small class="rch">켜면 그 세션이 한 번 깨어납니다 · 사용량 조금</small>' : '');
 }
 $('ps').addEventListener('click', e => {
   const b = e.target.closest('[data-rc]'); if (!b || b.disabled) return;
