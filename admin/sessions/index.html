@@ -145,6 +145,13 @@ svg.links{position:absolute;overflow:visible;pointer-events:none;left:0;top:0}
 .panel{position:fixed;right:16px;top:calc(var(--topH,64px) + 10px);bottom:72px;z-index:25;width:var(--pw,560px);max-width:calc(100vw - 32px);display:flex;flex-direction:column;background:var(--glass);border:1px solid var(--line2);border-radius:14px;backdrop-filter:blur(14px);transform:translateX(calc(100% + 24px));transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .panel.open{transform:none}
 .ph{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+/* 카드 머리 오른쪽 위 — 앱에서 열기 · 원격 (11-22 오너 «우측 위에 넣어서 밑으로 차지 안 하게») */
+.phr{display:flex;align-items:flex-start;gap:8px;padding-right:34px}
+.phr .gp{flex:1 1 auto;min-width:0}
+.pact{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.pact:empty{display:none}
+.pab{padding:3px 10px;border-radius:999px;border:1px solid var(--line2);font-size:12.5px;color:var(--cyan);text-decoration:none;white-space:nowrap}
+.rcb{white-space:nowrap}
 .gp{font:600 11px var(--mono);letter-spacing:.1em;color:var(--muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .panel h2{margin:6px 30px 4px 0;font-size:19px;overflow-wrap:anywhere}
 .x{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:8px;color:var(--muted)}
@@ -280,6 +287,7 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   .x{left:6px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:10px;font-size:0;color:var(--text)}
   .x::before{content:"‹";font:400 34px/1 var(--sans);display:block;margin-top:-4px}
   .ph{padding:14px 16px 10px 56px;min-height:44px}
+  .phr{padding-right:0}
   .pb{padding:4px 16px 10px}
   .cv{max-height:56vh}
   .cv.one{max-height:none}
@@ -321,7 +329,7 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   <div class="grab" id="grab" aria-hidden="true"></div>
   <div class="rz" id="rz" title="끌어서 폭 바꾸기" aria-hidden="true"></div>
   <button class="x" id="px" aria-label="닫기 · 뒤로">✕</button>
-  <div class="ph"><div class="gp" id="pg"></div><h2 id="pt"></h2><div class="st" id="ps"></div></div>
+  <div class="ph"><div class="phr"><div class="gp" id="pg"></div><div class="pact" id="pact"></div></div><h2 id="pt"></h2><div class="st" id="ps"></div></div>
   <div class="pb" id="pb"></div>
   <div class="cp" id="cp">
     <div class="to" id="pto"></div>
@@ -797,7 +805,8 @@ function openSession(id) {
   const par = s.parent && S.find(x => x.id === s.parent);
   $('pg').innerHTML = `<i class="dot" style="background:${g.c};border-radius:2px"></i>${esc(g.name.toUpperCase())}${par ? ' · 갈래 ← ' + esc(par.title) : ''}`;
   $('pt').textContent = s.title;
-  $('ps').innerHTML = `<i class="dot d-${s.st}"></i>${stTxt[s.st]}${s.live ? ' · 앱에서 열려 있음' : ''} · ${ago(s.last)} · ${esc(s.model || '')} · ${esc(s.mode || '')} · <a href="${appLink(id)}">앱에서 열기</a>${rcBtn(s)}`;
+  $('ps').innerHTML = `<i class="dot d-${s.st}"></i>${stTxt[s.st]}${s.live ? ' · 앱에서 열려 있음' : ''} · ${ago(s.last)} · ${esc(s.model || '')} · ${esc(s.mode || '')}`;
+  $('pact').innerHTML = `<a class="pab" href="${appLink(id)}">앱에서 열기</a>${rcBtn(s)}`;
   const L = cmdsOf(id).slice().reverse();
   const oldTv = TALK.id === id ? $('talk') : null, keepTop = oldTv ? oldTv.scrollTop : null;
   watchTalk(id);
@@ -850,7 +859,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-22e';
+const PAGE_VER = '2026-11-22f';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -963,7 +972,7 @@ function md(src) {
 }
 function openGroup(id, keepView) {
   const g = gOf(id), list = S.filter(s => s.g === id); cur = { k: 'g', id }; stopTalk();
-  $('pg').innerHTML = `<i class="dot" style="background:${g.c};border-radius:2px"></i>묶음`; $('pt').textContent = g.name;
+  $('pact').innerHTML = ''; $('pg').innerHTML = `<i class="dot" style="background:${g.c};border-radius:2px"></i>묶음`; $('pt').textContent = g.name;
   $('ps').textContent = `세션 ${list.length}개 · 작업 중 ${list.filter(s => s.st === 'run').length} · 내 답 기다림 ${list.filter(s => s.st === 'wait').length}`;
   const L = CMDS.filter(c => list.some(s => s.id === c.to?.id)).slice(0, 20).reverse();
   $('pb').innerHTML = `<h4>세션</h4><div class="mem">${list.map(s => `<button data-open="${s.id}"><i class="dot d-${s.st}"></i>${esc(s.title)}<small>${ago(s.last)}</small></button>`).join('')}</div>`
@@ -981,7 +990,7 @@ function openOwner() {
   cur = { k: 'o' }; const sec = secretary();
   const tvOld = sec && TALK.id === sec.id ? $('talk') : null, keepTop = tvOld ? tvOld.scrollTop : null;
   if (sec) watchTalk(sec.id); else stopTalk();
-  $('pg').textContent = '오너'; $('pt').textContent = '페이(PA)에게 맡기기';
+  $('pact').innerHTML = ''; $('pg').textContent = '오너'; $('pt').textContent = '페이(PA)에게 맡기기';
   $('ps').textContent = '누구에게 갈지 페이가 정해서 나눕니다';
   const waits = S.filter(s => s.st === 'wait');
   $('pb').innerHTML = (sec ? `<h4>페이(PA)와의 대화 — 앱 · 홈페이지 한 줄로</h4><div class="cv" id="talk">${talkHTML(sec)}</div>` : '')
@@ -1142,10 +1151,10 @@ function rcState(id) {
 function rcBtn(s) {
   const r = rcState(s.id);
   const t = r.busy ? (r.on ? '원격 켜는 중' : '원격 끄는 중') : r.on ? '원격 켜짐 · 끄기' : r.na ? '원격 안 됨 · 다시 켜기' : '원격 켜기';
-  return ` · <button type="button" class="rcb ${r.on && !r.busy ? 'on' : ''}" data-rc="${s.id}" data-on="${r.on ? 1 : 0}" ${r.busy ? 'disabled' : ''}>${t}</button>`
-    + (!r.on && !r.busy ? '<small class="rch">켜면 그 세션이 한 번 깨어납니다 · 사용량 조금</small>' : '');
+  return `<button type="button" class="rcb ${r.on && !r.busy ? 'on' : ''}" data-rc="${s.id}" data-on="${r.on ? 1 : 0}" title="${!r.on && !r.busy ? '켜면 그 세션이 한 번 깨어납니다 · 사용량 조금' : ''}" ${r.busy ? 'disabled' : ''}>${t}</button>`
+    ;
 }
-$('ps').addEventListener('click', e => {
+$('pact').addEventListener('click', e => {
   const b = e.target.closest('[data-rc]'); if (!b || b.disabled) return;
   const s = S.find(x => x.id === b.dataset.rc); if (!s) return;
   b.disabled = true; manage(s, 'rc', { on: b.dataset.on !== '1' });
