@@ -270,17 +270,15 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   .hub .sm{font:500 10.5px var(--sans)}
   .node.hub{width:190px}
   .radial{display:none}
-  .panel{left:0;right:0;bottom:0;top:auto;width:auto;max-width:none;height:min(56vh,480px);border-radius:20px 20px 0 0;border-width:1px 0 0;background:rgba(20,27,35,.98);box-shadow:0 -20px 40px rgba(0,0,0,.45);transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
+  /* 폰 세션 카드 = 화면 전체 — 앱처럼 세션에 «들어가고», 왼쪽 위 ‹ · 폰 뒤로 가기로 나온다 (11-22 오너) */
+  .panel{inset:0;z-index:38;width:auto;max-width:none;height:auto;border-radius:0;border-width:0;background:var(--bg);box-shadow:none;padding-top:env(safe-area-inset-top,0px);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
   .panel.open{transform:none}
-  .panel.full{height:calc(100vh - var(--topH,64px));height:calc(100dvh - var(--topH,64px))}
-  .grab{display:block;flex:none;height:24px;touch-action:none;cursor:grab;position:relative}
-  .grab::before{content:"";position:absolute;left:50%;top:9px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line2)}
-  .x{top:26px}
-  .ph{padding:0 16px 10px}
+  .x{left:6px;right:auto;top:calc(8px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:10px;font-size:0;color:var(--text)}
+  .x::before{content:"‹";font:400 34px/1 var(--sans);display:block;margin-top:-4px}
+  .ph{padding:14px 16px 10px 56px;min-height:44px}
   .pb{padding:4px 16px 10px}
-  .cv{max-height:30vh}
-  .panel.full .cv{max-height:56vh}
-  .cv.one,.panel.full .cv.one{max-height:none}
+  .cv{max-height:56vh}
+  .cv.one{max-height:none}
   .cp{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
   textarea{min-height:44px;font-size:16px}
   .panel h4,.gp{font-family:var(--sans);letter-spacing:.02em}
@@ -317,7 +315,7 @@ textarea:focus{outline:none;border-color:var(--cyan)}
 <aside class="panel" id="panel">
   <div class="grab" id="grab" aria-hidden="true"></div>
   <div class="rz" id="rz" title="끌어서 폭 바꾸기" aria-hidden="true"></div>
-  <button class="x" id="px" aria-label="닫기">✕</button>
+  <button class="x" id="px" aria-label="닫기 · 뒤로">✕</button>
   <div class="ph"><div class="gp" id="pg"></div><h2 id="pt"></h2><div class="st" id="ps"></div></div>
   <div class="pb" id="pb"></div>
   <div class="cp" id="cp">
@@ -847,7 +845,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-22a';
+const PAGE_VER = '2026-11-22b';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -994,14 +992,19 @@ function openOwner() {
 }
 // 지시 목록은 앱처럼 아래로 쌓는다(옛 → 새, 2026-11-14 오너) — 새로 열면 맨 아래(가장 최근)가 보이게
 // 폰의 반 높이 카드에서 맨 아래(지시 목록 끝)로 내리면 대화 칸이 통째로 위로 밀려 안 보인다 — 폰 세션 카드는 대화 칸 끝에 맞춘다
-function show() { $('panel').classList.add('open'); markSel(); closeRadial(); const pb = $('pb'); if (MOB() && cur && cur.k === 's' && $('talk')) talkToEnd(); else pb.scrollTop = pb.scrollHeight; }
+function show() { $('panel').classList.add('open'); pushPanelHist(); markSel(); closeRadial(); const pb = $('pb'); if (MOB() && cur && cur.k === 's' && $('talk')) talkToEnd(); else pb.scrollTop = pb.scrollHeight; }
 function refreshPanel() {
   if (!cur || !$('panel').classList.contains('open')) return;
   const keep = $('msg').value, pb = $('pb'), atEnd = pb.scrollHeight - pb.scrollTop - pb.clientHeight < 40, top = pb.scrollTop;
   cur.k === 's' ? openSession(cur.id) : cur.k === 'g' ? openGroup(cur.id, true) : openOwner();
   $('msg').value = keep; pb.scrollTop = atEnd ? pb.scrollHeight : top; // 맨 아래를 보던 중이면 새 것이 와도 맨 아래에 붙어 있다
 }
-$('px').onclick = () => { $('panel').classList.remove('open', 'full'); cur = null; stopTalk(); markSel(); };
+function closePanel() { $('panel').classList.remove('open', 'full'); cur = null; stopTalk(); markSel(); }
+// 폰은 세션 카드를 열 때 기록을 한 칸 쌓는다 — 폰 뒤로 가기가 페이지를 떠나지 않고 카드만 닫는다 (11-22 오너)
+let histOpen = false;
+function pushPanelHist() { if (!MOB() || histOpen) return; try { history.pushState({ wmwPanel: 1 }, ''); histOpen = true; } catch (_) {} }
+$('px').onclick = () => { if (histOpen) { history.back(); return; } closePanel(); };
+addEventListener('popstate', () => { if (!histOpen) return; histOpen = false; if ($('panel').classList.contains('open')) closePanel(); });
 // PC 카드 폭 — 왼쪽 가장자리를 끌어 바꾸고, 이 브라우저에 기억한다 (2026-11-15 오너 «세션 카드 가로로 늘리기»)
 (() => {
   const P = $('panel'), rz = $('rz'), KEY = 'wmw.sessions.pw';
