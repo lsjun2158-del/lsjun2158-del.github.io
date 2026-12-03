@@ -645,6 +645,15 @@ details.cmd[open] > summary b::after{content:" ▴"}
 .lnum{display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 16px; font-family:var(--mono); font-size:10.5px; color:var(--dim); border-top:1px solid var(--line-soft); padding-top:9px}
 .lnum b{font-family:var(--display); font-size:16px; color:var(--text); margin-right:4px}
 .lnum a{margin-left:auto}
+.steam{display:flex; flex-direction:column; gap:7px; min-width:0}
+.steam-h{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:12px}
+.steam-h a{font-family:var(--mono); font-size:11px}
+.sbadge.steam{color:var(--accent-soft); border-color:var(--accent-line)}
+.steam .steps{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:5px}
+.steam .steps li{font-size:11px; padding:2px 8px; border-radius:3px; border:1px solid var(--line); color:var(--dim)}
+.steam .steps li.done{color:var(--ok); border-color:rgba(70,217,160,.45); background:rgba(70,217,160,.07)}
+.steam .steps li.next{color:var(--text); border-color:var(--accent-line); background:var(--accent-wash)}
+.steam p{margin:0; font-size:12px; color:var(--muted); overflow-wrap:anywhere}
 .livebar{display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; padding:12px 16px; margin-bottom:12px; border:1px solid rgba(70,217,160,.5); background:rgba(70,217,160,.08); border-radius:6px; font-size:13px}
 .livebar b{color:var(--ok)}
 .livebar a{margin-left:auto; font-family:var(--mono); font-size:11px}
@@ -1610,6 +1619,21 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     if (p.play.state === "not_public") return '<span class="sbadge">공개 전</span>';
     return "";
   }
+  // Steam 단계 — 프로젝트 폴더 store/steam.json (12-03 오너 «스팀 새로 만들자»). 마친 단계까지 채우고 다음 단계를 밝힌다
+  function steamHTML(p) {
+    var s = p.steam;
+    if (!s || !s.stages) return "";
+    var done = s.stageIndex == null ? -1 : s.stageIndex;
+    var steps = s.stages.map(function (st, i) {
+      var cls = i <= done ? "done" : i === done + 1 ? "next" : "";
+      return '<li class="' + cls + '">' + (i <= done ? "✓ " : "") + esc(st.label) + "</li>";
+    }).join("");
+    var head = '<div class="steam-h"><span class="sbadge steam' + (s.stage === "released" ? " pub" : "") + '">Steam</span>' +
+      (s.storeUrl ? '<a href="' + esc(safeUrl(s.storeUrl)) + '" target="_blank" rel="noopener">App ' + esc(s.appId) + "</a>" : '<span class="asof">App ID 아직</span>') +
+      (s.updatedAt ? '<span class="asof">' + esc(s.updatedAt) + "</span>" : "") + "</div>";
+    return '<div class="steam">' + head + '<ol class="steps">' + steps + "</ol>" +
+      (s.error ? '<p class="asof">' + esc(s.error) + "</p>" : s.note ? "<p>" + esc(s.note) + "</p>" : "") + "</div>";
+  }
   function liveBarHTML() {
     return fItems("launch").filter(isPublic).map(function (p) {
       return '<div class="livebar"><span>🎉</span><b>' + esc(p.name || pName(p.key)) + "</b><span>Play 스토어 정식 공개" +
@@ -1627,7 +1651,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     return h + liveBarHTML() + '<div class="lcards">' + items.map(function (p) {
       var l = p.latest;
       return '<div class="lcard' + (isPublic(p) ? " live" : "") + '"><div class="top"><h3>' + esc(p.name || pName(p.key)) + "</h3>" +
-        (p.version ? '<span class="ver">v' + esc(String(p.version).replace(/^v/, "")) + "</span>" : "") + "</div>" + storeBadge(p) +
+        (p.version ? '<span class="ver">v' + esc(String(p.version).replace(/^v/, "")) + "</span>" : "") + "</div>" + storeBadge(p) + steamHTML(p) +
         (l ? '<div class="lrel">최신 릴리스 ' + (l.url ? '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.tag) + "</a>" : "<b>" + esc(l.tag) + "</b>") +
           ' <span class="asof">' + esc(kst(l.at, true)) + " · " + esc(ago(l.at)) + "</span>" + (l.subject ? "<p>" + esc(l.subject) + "</p>" : "") + "</div>"
           : '<div class="lrel" style="color:var(--dim)">릴리스 없음</div>') +
