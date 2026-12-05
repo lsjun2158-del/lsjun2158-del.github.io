@@ -788,17 +788,16 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     <nav class="menu" id="menu">
       <a href="#/home" data-view="home"><i>01</i>Home</a>
       <a href="#/flow" data-view="flow"><i>02</i>Flow</a>
-      <a href="#/decide" data-view="decide"><i>03</i>Decisions<span class="nb" id="navDecide"></span></a>
-      <a href="#/launch" data-view="launch"><i>04</i>Launch</a>
-      <a href="#/content" data-view="content"><i>05</i>Content</a>
-      <a href="#/projects" data-view="projects"><i>06</i>Projects</a>
-      <a href="#/ai" data-view="ai"><i>07</i>AI</a>
-      <a href="#/rules" data-view="rules"><i>08</i>Rules</a>
-      <a href="#/company" data-view="company"><i>09</i>Company</a>
-      <a href="#/knowledge" data-view="knowledge"><i>10</i>Knowledge</a>
-      <a href="#/spend" data-view="spend"><i>11</i>Spending</a>
-      <a href="#/accounts" data-view="accounts"><i>12</i>Accounts</a>
-      <a href="#/settings" data-view="settings"><i>13</i>Settings</a>
+      <a href="#/launch" data-view="launch"><i>03</i>Launch</a>
+      <a href="#/content" data-view="content"><i>04</i>Content</a>
+      <a href="#/projects" data-view="projects"><i>05</i>Projects</a>
+      <a href="#/ai" data-view="ai"><i>06</i>AI</a>
+      <a href="#/rules" data-view="rules"><i>07</i>Rules</a>
+      <a href="#/company" data-view="company"><i>08</i>Company</a>
+      <a href="#/knowledge" data-view="knowledge"><i>09</i>Knowledge</a>
+      <a href="#/spend" data-view="spend"><i>10</i>Spending</a>
+      <a href="#/accounts" data-view="accounts"><i>11</i>Accounts</a>
+      <a href="#/settings" data-view="settings"><i>12</i>Settings</a>
     </nav>
     <div class="rail-foot">
       <div class="conn"><span class="dot" id="connDot"></span><span id="connText">연결 확인 중</span></div>
@@ -1328,7 +1327,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
           '<div><div class="k">7일 커밋</div><div class="v">' + (p.commits7d || 0) + "</div></div>" +
           '<div><div class="k">7일 보고</div><div class="v">' + (p.reports7d || 0) + "</div></div>" +
           '<div><div class="k">미커밋</div><div class="v' + (p.uncommitted ? " hot" : "") + '">' + (p.uncommitted || 0) + "</div></div>" +
-          '<div><div class="k">열린 결정</div><div class="v' + (oc ? " hot" : "") + '">' + oc + "</div></div>" +
         "</div>" +
         (lc ? '<div class="lastc"><p><code>' + esc(lc.sha || "") + "</code>" + esc(lc.subject || "") + "</p><time>" +
           esc(kst(lc.at, true)) + " · " + esc(ago(lc.at)) + "</time></div>" :
@@ -2397,7 +2395,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
       (F.meta && F.meta.counts ?
       '<div class="stats">' +
         '<div class="stat"><div class="k">보고 · 7일</div><div class="v">' + (F.meta.counts.reports7d || 0) + "</div></div>" +
-        '<a class="stat" href="#/decide" style="text-decoration:none;color:inherit"><div class="k">열린 결정</div><div class="v"' + (openDecisions().length ? ' style="color:var(--warn)"' : "") + ">" + openDecisions().length + "</div></a>" +
         '<div class="stat"><div class="k">릴리스 · 7일</div><div class="v">' + (F.meta.counts.releases7d || 0) + "</div></div>" +
       "</div></section>" :
       '<div class="stats">' +
@@ -3029,6 +3026,8 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     var parts = raw.split("/").filter(Boolean);
     var v = parts[0] || "home";
     // «Sessions» 메뉴는 세션 별자리 탭과 겹쳐 뺐다 (2026-11-18 오너 «겹치는 거 없애자») — 예전 주소는 별자리로
+    // «Decisions» 는 12-05 오너 «어차피 다시 안 봐» 로 화면에서 뺐다 — 자료 · 코드는 남김
+    if (v === "decide") v = "home";
     if (v === "sessions") { if (window.top === window) location.replace("/admin/#sessions"); v = "home"; }
     if (!TITLES[v]) v = "home";
     return { view: v, id: parts[1] ? decodeURIComponent(parts[1]) : null };

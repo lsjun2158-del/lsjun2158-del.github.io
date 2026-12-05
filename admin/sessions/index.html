@@ -230,6 +230,13 @@ svg.links{position:absolute;overflow:visible;pointer-events:none;left:0;top:0}
 textarea{width:100%;min-height:68px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:14px/1.45 var(--sans)}
 textarea:focus{outline:none;border-color:var(--cyan)}
 .rw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
+.att{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.att span{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:4px 6px 4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:12px;overflow-wrap:anywhere}
+.att span small{color:var(--dim)}
+.att button{width:22px;height:22px;border-radius:50%;color:var(--muted)}
+.clip{padding:5px 10px;border-radius:9px;border:1px solid var(--line2);font-size:12.5px;color:var(--text)}
+.fl{font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+.cp.drop{outline:2px dashed var(--cyan);outline-offset:-6px}
 .send{margin-left:auto;padding:7px 16px;border-radius:9px;background:var(--cyan);color:#041016;font-weight:700}
 .send:disabled{opacity:.4;cursor:default}
 .send:active{transform:scale(.97)}
@@ -333,8 +340,9 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   <div class="pb" id="pb"></div>
   <div class="cp" id="cp">
     <div class="to" id="pto"></div>
+    <div class="att" id="att" hidden></div>
     <textarea id="msg"></textarea>
-    <div class="rw"><label><input type="checkbox" id="rep"> 끝나면 업무보고</label><span id="cost"></span><button class="send" id="send">보내기</button></div>
+    <div class="rw"><button type="button" class="clip" id="clip" aria-label="사진 · 파일 붙이기">📎 사진 · 파일</button><input type="file" id="fin" multiple hidden><label><input type="checkbox" id="rep"> 끝나면 업무보고</label><span id="cost"></span><button class="send" id="send">보내기</button></div>
   </div>
 </aside>
 <div class="toast" id="toast"></div>
@@ -804,7 +812,7 @@ function cmdHTML(c, showTo) {
     : STEP.map((x, i) => `<span class="${i <= n ? 'done' : ''}">${i === 1 && c.state === 'queued' ? '줄 섬 — ' + esc(c.why || '세션이 일하는 중') : i === 3 && c.state === 'working' && c.step ? esc(c.step) : x}</span>`).join('');
   const use = c.usage ? ` · 토큰 ${Math.round((c.usage.in + c.usage.out) / 1000)}k` : '';
   return `<li><div class="meta">${to}${when}${use}${['sent', 'received', 'queued'].includes(c.state) ? ` · <button data-cancel="${c.id}">취소</button>` : ''}</div>
-    <div class="tx">${esc(c.text)}</div><div class="steps">${steps}</div>
+    <div class="tx">${esc(c.text)}</div>${filesHTML(c)}<div class="steps">${steps}</div>
     ${c.reply ? `<div class="rp md">${md(c.reply)}</div>` : ''}${c.error && !c.reply ? `<div class="er">${esc(c.error)}</div>` : ''}</li>`;
 }
 function openSession(id) {
@@ -866,7 +874,7 @@ const onBack = () => { if (Date.now() - lastRewatch < 5000) return; lastRewatch 
 /* 새 판 알아채기 — GitHub Pages 가 «10분 동안 저장해 두고 써라»(max-age=600)를 붙여, 게시해도 브라우저가 옛 판을 10분 보여 줬다
  * (11-16 확인: 게시된 고침이 오너 크롬에 안 들어감). 이 페이지를 저장 무시하고 다시 받아(cache:'reload' — 저장본도 새 판으로 바뀜)
  * 표시 PAGE_VER 가 다르면 다시 불러온다. 쓰던 글이 있으면 기다린다. 열린 카드는 다시 연다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-const PAGE_VER = '2026-11-29a';
+const PAGE_VER = '2026-12-05a';
 let verChecked = 0;
 async function checkNewPage() {
   if (Date.now() - verChecked < 60 * 1000) return; verChecked = Date.now();
@@ -922,7 +930,7 @@ function pendHTML(s, turns) {
     const steps = bad ? `<span class="bad">${c.state === 'failed' ? '실패' : '취소함'}</span>`
       : STEP.map((x, i) => `<span class="${i <= n ? 'done' : ''}">${i === 1 && c.state === 'queued' ? '줄 섬 — ' + esc(c.why || '세션이 일하는 중') : i === 3 && c.state === 'working' && c.step ? esc(c.step) : x}</span>`).join('');
     return `<div class="tk me pend"><span class="who">나 · 홈페이지 <small>${tmS(c.createdAt && c.createdAt.toMillis ? c.createdAt.toMillis() : null)}</small>${['sent', 'received', 'queued'].includes(c.state) ? ` · <button data-cancel="${c.id}">취소</button>` : ''}</span>
-      <div class="md">${esc(c.text)}</div><div class="steps">${steps}</div></div>`
+      <div class="md">${esc(c.text)}</div>${filesHTML(c)}<div class="steps">${steps}</div></div>`
       + (c.reply ? `<div class="tk"><span class="who">AI</span><div class="md">${md(c.reply)}</div></div>` : '')
       + (c.error && !c.reply ? `<div class="tk"><span class="who">중계</span><div class="er">${esc(c.error)}</div></div>` : '');
   }).join('');
@@ -1057,17 +1065,66 @@ $('msg').addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
   e.preventDefault(); if (!$('send').disabled) $('send').onclick();
 });
+/* ───────── 사진 · 파일 붙이기 (2026-11-22 오너 «홈페이지에도 사진이나 파일 올리면서 대화») ─────────
+ * Firestore 문서 하나에 base64 로 담는다(문서 한도 1MB) — 사진은 긴 변 1600px JPEG 로 줄여 넣고, 그 밖의 파일은 약 650KB 까지.
+ * 📎 단추 · 붙여넣기 · 끌어다 놓기. 중계가 PC 에 내려 두고 세션에 경로를 알린다 */
+const ATT = [], ATT_MAX = 5, DOC_MAX = 900000;
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB';
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file);
+  for (const [side, q] of [[1600, .85], [1200, .75], [900, .7]]) {
+    const k = Math.min(1, side / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+    const data = await b64(blob);
+    if (data.length <= DOC_MAX) return { name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', size: blob.size, data };
+  }
+  return null;
+}
+async function addFiles(list) {
+  for (const file of [...list]) {
+    if (ATT.length >= ATT_MAX) { toast(`한 번에 ${ATT_MAX}개까지 붙일 수 있습니다`); break; }
+    try {
+      const img = /^image\/(png|jpe?g|webp|heic|heif|bmp)$/i.test(file.type);
+      const a = img ? await shrinkImage(file) : { name: file.name || 'file', type: file.type || 'application/octet-stream', size: file.size, data: await b64(file) };
+      if (!a || a.data.length > DOC_MAX) { toast(`«${file.name}» 은 너무 큽니다 — 사진이 아닌 파일은 약 650KB 까지`); continue; }
+      ATT.push(a);
+    } catch (e) { toast(`«${file.name}» 을 읽지 못했습니다`); }
+  }
+  renderAtt();
+}
+function renderAtt() {
+  const el = $('att'); el.replaceChildren(); el.hidden = !ATT.length;
+  ATT.forEach((a, i) => {
+    const chip = document.createElement('span'), nm = document.createElement('b'), sz = document.createElement('small'), x = document.createElement('button');
+    nm.textContent = a.name; nm.style.fontWeight = '500'; sz.textContent = kb(a.size);
+    x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', a.name + ' 빼기'); x.onclick = () => { ATT.splice(i, 1); renderAtt(); };
+    chip.append('📎', nm, sz, x); el.append(chip);
+  });
+}
+function filesHTML(c) { return Array.isArray(c.files) && c.files.length ? `<div class="fl">📎 ${c.files.map(f => esc(f.name)).join(' · ')}</div>` : ''; }
+$('clip').onclick = () => $('fin').click();
+$('fin').onchange = () => { addFiles($('fin').files); $('fin').value = ''; };
+$('msg').addEventListener('paste', e => { const fl = e.clipboardData && e.clipboardData.files; if (fl && fl.length) { e.preventDefault(); addFiles(fl); } });
+(() => { const cp = $('cp');
+  cp.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) { e.preventDefault(); cp.classList.add('drop'); } });
+  cp.addEventListener('dragleave', () => cp.classList.remove('drop'));
+  cp.addEventListener('drop', e => { cp.classList.remove('drop'); if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); addFiles(e.dataTransfer.files); } });
+})();
 $('send').onclick = async () => {
-  const text = $('msg').value.trim(); if (!text || !cur) { $('msg').focus(); return; }
+  const text = $('msg').value.trim() || (ATT.length ? '(붙인 파일을 봐 주세요)' : ''); if (!text || !cur) { $('msg').focus(); return; }
   const ids = cur.k === 's' ? [cur.id] : cur.k === 'g' ? S.filter(s => s.g === cur.id && s.canSend).map(s => s.id) : [secretary()?.id].filter(Boolean);
   if (!ids.length) return;
   if (ids.length > 1 && !confirm(`세션 ${ids.length}개에 같은 지시를 보냅니다.\n세션마다 대화를 다시 읽어서 사용량이 ${ids.length}배 듭니다. 보낼까요?`)) return;
   $('send').disabled = true;
   try {
     const batch = fs.batch();
-    for (const id of ids) batch.set(fs.collection('commands').doc(), { to: { kind: 'session', id }, text, report: $('rep').checked, state: 'sent', createdAt: firebase.firestore.FieldValue.serverTimestamp(), from: 'sessions-page' });
+    const files = ATT.map(a => { const r = fs.collection('commands').doc(); batch.set(r, { kind: 'file', state: 'file', name: a.name, type: a.type, size: a.size, data: a.data }); return { id: r.id, name: a.name, type: a.type, size: a.size }; });
+    for (const id of ids) batch.set(fs.collection('commands').doc(), { to: { kind: 'session', id }, text, report: $('rep').checked, state: 'sent', createdAt: firebase.firestore.FieldValue.serverTimestamp(), from: 'sessions-page', ...(files.length ? { files } : {}) });
     await batch.commit();
-    $('msg').value = ''; toast(`${ids.length}곳에 보냈습니다 — PC 중계가 받으면 «PC 받음» 으로 바뀝니다`);
+    $('msg').value = ''; ATT.length = 0; renderAtt(); toast(`${ids.length}곳에 보냈습니다 — PC 중계가 받으면 «PC 받음» 으로 바뀝니다`);
   } catch (e) { toast('보내지 못했습니다: ' + (e.code || e.message)); }
   $('send').disabled = false;
 };
