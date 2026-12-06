@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>Mono Dodge</title>
+    <meta name="description" content="닷지 대기 5분 사이에 하는 흑백 피지컬 대결 — 스킬샷 피하기 1:1, 1인칭 에임, 횡스크롤까지 한 맵에서." />
+    <meta name="theme-color" content="#000000" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <!-- 링크를 보냈을 때 미리보기 -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Mono Dodge" />
+    <meta property="og:description" content="닷지 대기 5분 사이에 하는 흑백 피지컬 대결. 브라우저에서 바로." />
+    <meta name="twitter:card" content="summary" />
+    <script type="module" crossorigin src="./assets/index-DlQ0eNfW.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DSoNOSlV.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="view"></canvas>
+      <div id="hud">
+        <div class="lives lives-me" id="lives-me"></div>
+        <div class="score" id="score"></div>
+        <div class="lives lives-foe" id="lives-foe"></div>
+        <div class="hp-bars" id="hp-bars"></div>
+        <div class="crosshair" id="crosshair" hidden></div>
+        <div class="look-hint" id="look-hint" hidden></div>
+        <div class="corner" id="corner">
+          <div class="map-name" id="map-name"></div>
+          <div class="keys" id="keys"></div>
+        </div>
+        <div class="countdown" id="countdown"></div>
+        <div class="pick" id="pick" hidden>
+          <div class="pick-title" id="pick-title"></div>
+          <button type="button" class="hero-open" id="pick-hero"></button>
+          <div class="pick-last" id="pick-last"></div>
+          <button type="button" class="replay-btn" id="pick-replay-btn" hidden></button>
+          <div class="pick-buttons" id="pick-buttons"></div>
+          <div class="pick-replay" id="pick-replay"></div>
+          <div class="pick-replay" id="pick-touch-note" hidden></div>
+        </div>
+        <div class="result" id="result" hidden>
+          <div class="result-title" id="result-title"></div>
+          <div class="result-hint" id="result-hint"></div>
+          <button type="button" class="replay-btn" id="result-replay-btn"></button>
+          <div class="pick-replay" id="result-or"></div>
+          <div class="pick-buttons" id="result-buttons"></div>
+          <button type="button" class="hero-open" id="result-hero"></button>
+          <button type="button" class="hero-open" id="result-home"></button>
+        </div>
+        <!-- 모바일 조작(2026-12-04 오너): 왼쪽 아래 조이스틱 · 오른쪽 아래 스킬 버튼 · 메뉴 단추. touch.ts -->
+        <div class="touch" id="touch" hidden>
+          <div class="stick" id="stick"><div class="stick-knob" id="stick-knob"></div></div>
+          <button type="button" class="skill" id="skill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 L18 6 M9 5.5 H18.5 V15" /></svg>
+          </button>
+          <!-- 순간이동 · 질주(2026-12-05 오너 «단추 넣기» — 쿼터뷰만). 글 없이 그림만. -->
+          <button type="button" class="move-btn move-blink" id="touch-blink" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 H7 M10 12 H13 M16 12 H20 M16 7 L21 12 L16 17" /></svg>
+          </button>
+          <button type="button" class="move-btn move-sprint" id="touch-sprint" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6 L11 12 L5 18 M12 6 L18 12 L12 18" /></svg>
+          </button>
+          <button type="button" class="touch-menu" id="touch-menu"></button>
+        </div>
+        <button type="button" class="review-open" id="review-open" hidden></button>
+        <div class="review" id="review" hidden>
+          <canvas id="review-canvas"></canvas>
+          <div class="review-box">
+            <div class="review-title" id="review-title"></div>
+            <div class="review-tools">
+              <span id="review-pen-label"></span>
+              <span class="review-pens" id="review-pens"></span>
+              <button type="button" class="review-btn" id="review-undo"></button>
+              <button type="button" class="review-btn" id="review-clear"></button>
+            </div>
+            <textarea id="review-text" rows="2"></textarea>
+            <div class="review-actions">
+              <span class="review-status" id="review-status" role="status"></span>
+              <button type="button" class="review-btn" id="review-cancel"></button>
+              <button type="button" class="review-btn review-send" id="review-send"></button>
+            </div>
+          </div>
+        </div>
+        <div class="menu" id="menu" hidden>
+          <div class="menu-box" id="menu-main">
+            <div class="menu-title" id="menu-title"></div>
+            <div class="menu-note" id="menu-note"></div>
+            <button type="button" class="menu-button" id="menu-resume"></button>
+            <button type="button" class="menu-button" id="menu-hero"></button>
+            <button type="button" class="menu-button" id="menu-settings"></button>
+            <button type="button" class="menu-button" id="menu-quit"></button>
+          </div>
+          <div class="menu-box" id="menu-settings-box" hidden>
+            <div class="menu-title" id="settings-title"></div>
+            <label class="setting">
+              <span id="sens-label"></span>
+              <input type="range" id="sens" min="0.3" max="3" step="0.1" />
+              <span class="setting-value" id="sens-value"></span>
+            </label>
+            <label class="setting" id="smart-row">
+              <span id="smart-label"></span>
+              <input type="checkbox" id="smart" />
+              <span class="setting-value" id="smart-value"></span>
+              <span class="setting-note" id="smart-note"></span>
+            </label>
+            <label class="setting">
+              <span id="lang-label"></span>
+              <select id="lang">
+                <option value="ko">한국어</option>
+                <option value="en">English</option>
+              </select>
+            </label>
+            <button type="button" class="menu-button" id="settings-back"></button>
+          </div>
+        </div>
+        <!-- 캐릭터 고르기(2026-12-06 오너 «메인에 캐릭터 버튼 만들어서 일단 고를 수 있게»). hud.ts -->
+        <div class="heroes" id="heroes" hidden>
+          <div class="heroes-box">
+            <div class="menu-title" id="heroes-title"></div>
+            <div class="menu-note" id="heroes-note"></div>
+            <div class="hero-cards" id="hero-cards"></div>
+            <button type="button" class="menu-button" id="heroes-back"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <noscript><p class="noscript">Mono Dodge 는 자바스크립트가 켜져 있어야 합니다. / Mono Dodge needs JavaScript.</p></noscript>
+  </body>
+</html>
