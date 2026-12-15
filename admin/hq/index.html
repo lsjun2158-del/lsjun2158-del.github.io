@@ -633,9 +633,9 @@ details.cmd[open] > summary b::after{content:" ▴"}
 .atlegend{display:flex; flex-wrap:wrap; gap:6px 14px; margin:14px 0 4px; font-size:12px; color:var(--muted)}
 .atdot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; vertical-align:1px; flex:none}
 .atdot.c-ok{background:var(--ok)} .atdot.c-guess{background:var(--warn)} .atdot.c-unk{background:var(--off)}
-.atree{overflow-x:auto; padding:14px 0 10px}
+.atree{padding:14px 0 10px}
 .atroot{display:flex; justify-content:center; margin-bottom:28px}
-.atrow{display:grid; grid-template-columns:repeat(var(--cols,5), minmax(210px,1fr)); gap:16px; position:relative; min-width:calc(var(--cols,5) * 226px)}
+.atrow{display:grid; grid-template-columns:repeat(var(--cols,5), minmax(0,1fr)); gap:clamp(6px,1.2vw,16px); position:relative}
 .atrow::before{content:""; position:absolute; top:-14px; left:10%; right:10%; border-top:1px solid var(--accent-line)}
 .atcol{position:relative; display:flex; flex-direction:column; gap:8px; min-width:0}
 .atcol::before{content:""; position:absolute; top:-14px; left:50%; height:14px; border-left:1px solid var(--accent-line)}
@@ -658,6 +658,16 @@ details.cmd[open] > summary b::after{content:" ▴"}
 .atsub{display:flex; flex-direction:column; gap:5px; margin:-2px 0 2px 12px}
 .atsub .atnode{padding:5px 9px; font-size:13px}
 .atempty{margin:2px 0; font-size:12px; color:var(--dim)}
+/* 화면이 좁아지면 갈래를 자르지 않고 다 같이 줄인다 — 글은 줄을 바꾼다 (12-15 오너 «줄이면 옆으로 다 보여야») */
+@media (max-width:1300px){
+  .atkids{margin-left:6px; padding-left:8px}
+  .atkids > .atnode::before{left:-9px; width:8px}
+  .atgm{padding:9px 10px}
+  .atgm .n{font-size:12.5px}
+  .atnode{padding:6px 8px; font-size:13px}
+  .atnode .s{font-size:11.5px}
+  .atsub{margin-left:6px}
+}
 @media (max-width:700px){
   .atree{overflow-x:visible}
   .atroot{margin-bottom:14px}
@@ -2855,7 +2865,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     };
     var head = function (g, n, cls) {
       return (g ? '<button class="atgm' + (cls || "") + '" data-act="acct-edit" data-id="' + esc(g.id) + '">' : '<div class="atgm unknown">') +
-        '<span class="n">' + esc(g ? g.name : "소속 지메일 모름") + '<span class="cnt">' + esc(String(n)) + "</span></span>" +
+        '<span class="n">' + esc(g ? g.name : "소속 지메일 모름").replace("@", "<wbr>@") + '<span class="cnt">' + esc(String(n)) + "</span></span>" +
         '<span class="s">' + esc(g ? [g.owner, g.handle].filter(Boolean).join(" · ") : "계정을 눌러 «소속 지메일» 을 골라 주세요") + "</span>" + (g ? "</button>" : "</div>");
     };
     var cols = gm.map(function (g) {
