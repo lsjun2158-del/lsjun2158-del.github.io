@@ -2884,7 +2884,8 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
       }).join("");
     }
     return '<div class="atlegend"><span><i class="atdot c-ok"></i>메일로 확인</span><span><i class="atdot c-guess"></i>추정</span><span><i class="atdot c-unk"></i>어느 지메일인지 모름</span></div>' +
-      '<div class="atree"><div class="atroot"><div class="atgm root"><span class="n">WMW</span><span class="s">계정 ' + accts.length + "개 · 지메일 " + gm.length + "개</span></div></div>" +
+      '<div class="atree"><div class="atroot"><div class="atgm root"><span class="n">WMW</span><span class="s">계정 ' + accts.length + "개 · 지메일 " + gm.filter(function (g) { return /@/.test(g.name); }).length + "개" +
+      (gm.some(function (g) { return !/@/.test(g.name); }) ? " · 그 밖의 계정 " + gm.filter(function (g) { return !/@/.test(g.name); }).length + "개" : "") + "</span></div></div>" +
       '<div class="atrow" style="--cols:' + cols.length + '">' + cols.join("") + "</div></div>";
   }
   function renderAccounts() {
@@ -4040,7 +4041,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
    * → 게시해도 열어 둔 화면에 옛 판이 남았다(12-15 오너 «아직 잘리고 옆으로 넘겨야»). 이 페이지를 저장 무시하고 다시 받아
    * (cache:'reload' — 브라우저 저장본도 새 판으로 바뀜) PAGE_VER 가 다르면 다시 불러온다. 편집 창이 열려 있으면 기다린다.
    * 2분마다 · 화면에 돌아올 때 본다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-  var PAGE_VER = "2026-12-15b";
+  var PAGE_VER = "2026-12-15c";
   var verChecked = 0;
   function checkNewPage() {
     if (Date.now() - verChecked < 60 * 1000 || !window.fetch) return;
