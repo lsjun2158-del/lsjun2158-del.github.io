@@ -657,10 +657,6 @@ details.cmd[open] > summary b::after{content:" ▴"}
 .atnode.closed{opacity:.5}
 .atsub{display:flex; flex-direction:column; gap:5px; margin:-2px 0 2px 12px}
 .atsub .atnode{padding:5px 9px; font-size:13px}
-.attag{display:inline-block; font:500 11px var(--mono); padding:1px 6px; border-radius:5px; border:1px solid var(--line); color:var(--muted); margin-left:6px; white-space:nowrap}
-.attag.move{border-color:rgba(70,217,160,.4); color:var(--ok)}
-.attag.remake{border-color:rgba(240,184,69,.4); color:var(--warn)}
-.attag.close{border-color:rgba(255,107,107,.4); color:var(--bad)}
 .atempty{margin:2px 0; font-size:12px; color:var(--dim)}
 @media (max-width:700px){
   .atree{overflow-x:visible}
@@ -2831,17 +2827,14 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
   /* ---------- accounts (site/accounts) ---------- */
   var ACCT_KINDS = ["Gmail", "스토어·개발", "광고·마케팅", "SNS", "AI·제작 도구", "도메인·호스팅", "업무·소통", "기타"];
   var ACCT_STATUS = ["사용 중", "멈춤", "닫힘"];
-  var ACCT_OWNER = ["오너", "가족 (이전 예정)", "회사", "모름"];
+  var ACCT_OWNER = ["오너", "가족", "회사", "모름"];
   var ACCT_2FA = ["켬", "끔", "모름"];
   // Never a secret: a value like "비밀번호: …" is refused before it is saved.
   var SECRET_RE = /(비밀번호|비번|password|passwd|\bpw\b|인증\s*코드|복구\s*코드|api\s*key|secret)\s*[:=]/i;
   function acctItems() { return (S.accounts && S.accounts.items) || []; }
   /* 계정 조직도 — WMW 맨 위 → 지메일 갈래 → 그 지메일에 달린 계정, 하위 계정은 한 단계 더 (12-15 오너 시안 A)
    * 항목 칸: gmail(소속 지메일 항목 id, 비면 «모름») · conf(ok 메일로 확인 · guess 추정 · unk 모름) · parent(위 계정 id)
-   *          mig(move 그대로 옮김 · remake 다시 만듦 · close 닫기) · to(옮긴 뒤 / 할 일) · started(진행 중)
-   * 이전 받을 지메일(wwmmww7999)에는 다른 지메일의 move · remake 를 «옮겨 올 것» 점선 카드로 보인다 */
-  var ACCT_MIGT = { move: "그대로 옮김", remake: "다시 만듦", close: "닫기" };
-  var ACCT_INBOX = "gmail_wwmmww7999";
+   */
   var ACCT_GORDER = ["gmail_lsjun2158", "gmail_minjimom2158", "gmail_wwmmww7999", "gmail_gamenyang"];
   function acctGmails(items) {
     return items.filter(function (a) { return a.kind === "Gmail"; }).sort(function (a, b) {
@@ -2853,11 +2846,10 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     var gm = acctGmails(items), accts = items.filter(function (a) { return a.kind !== "Gmail"; });
     var gids = gm.map(function (g) { return g.id; });
     var under = function (gid) { return accts.filter(function (a) { return gid ? a.gmail === gid : gids.indexOf(a.gmail || "") < 0; }); };
-    var incoming = accts.filter(function (a) { return a.mig === "move" || a.mig === "remake"; });
     var dot = function (a) { return '<i class="atdot ' + (a.conf === "ok" ? "c-ok" : a.conf === "guess" ? "c-guess" : "c-unk") + '"></i>'; };
     var node = function (a, cls) {
       return '<button class="atnode' + (a.status === "닫힘" ? " closed" : "") + (cls || "") + '" data-act="acct-edit" data-id="' + esc(a.id) + '">' +
-        '<span class="n">' + dot(a) + esc(a.name) + (a.mig ? '<span class="attag ' + esc(a.mig) + '">' + esc(ACCT_MIGT[a.mig] || a.mig) + "</span>" : "") + "</span>" +
+        '<span class="n">' + dot(a) + esc(a.name) + "</span>" +
         ((a.handle || a.purpose) ? '<span class="s">' + esc([a.handle, a.purpose].filter(Boolean).join(" · ")) + "</span>" : "") +
         (a.status === "닫힘" ? '<span class="s">닫힘</span>' : "") + "</button>";
     };
@@ -2867,12 +2859,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
         '<span class="s">' + esc(g ? [g.owner, g.handle].filter(Boolean).join(" · ") : "계정을 눌러 «소속 지메일» 을 골라 주세요") + "</span>" + (g ? "</button>" : "</div>");
     };
     var cols = gm.map(function (g) {
-      if (g.id === ACCT_INBOX) {
-        return '<div class="atcol">' + head(g, incoming.length + " 예정") + '<div class="atkids">' + (incoming.length ? incoming.map(function (a) {
-          return '<button class="atnode dash' + (a.started ? " started" : "") + '" data-act="acct-edit" data-id="' + esc(a.id) + '"><span class="n">' + esc(a.name) +
-            '<span class="attag ' + esc(a.mig) + '">' + esc(ACCT_MIGT[a.mig]) + '</span></span><span class="s">' + esc((a.started ? "진행 중 · " : "예정 · ") + (a.to || "")) + "</span></button>";
-        }).join("") : '<p class="atempty">옮겨 올 것 없음</p>') + "</div></div>";
-      }
       var list = under(g.id);
       return '<div class="atcol">' + head(g, list.length, /가족/.test(g.owner || "") ? " family" : "") + '<div class="atkids">' + treeOf(list) + "</div></div>";
     });
@@ -2887,7 +2873,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
         return node(a) + (kids.length ? '<div class="atsub">' + kids.map(function (b) { return node(b); }).join("") + "</div>" : "");
       }).join("");
     }
-    return '<div class="atlegend"><span><i class="atdot c-ok"></i>메일로 확인</span><span><i class="atdot c-guess"></i>추정</span><span><i class="atdot c-unk"></i>어느 지메일인지 모름</span><span>점선 = 옮겨 올 것</span></div>' +
+    return '<div class="atlegend"><span><i class="atdot c-ok"></i>메일로 확인</span><span><i class="atdot c-guess"></i>추정</span><span><i class="atdot c-unk"></i>어느 지메일인지 모름</span></div>' +
       '<div class="atree"><div class="atroot"><div class="atgm root"><span class="n">WMW</span><span class="s">계정 ' + accts.length + "개 · 지메일 " + gm.length + "개</span></div></div>" +
       '<div class="atrow" style="--cols:' + cols.length + '">' + cols.join("") + "</div></div>";
   }
@@ -2899,7 +2885,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     var h = '<div class="spstats">' +
       '<div><div class="k">계정</div><div class="v">' + live.length + '</div><div class="s">닫힌 것 ' + (items.length - live.length) + "개 따로</div></div>" +
       '<div><div class="k">2단계 인증 확인 필요</div><div class="v"' + (no2fa ? ' style="color:var(--warn)"' : "") + ">" + no2fa + '</div><div class="s">«켬» 이 아닌 사용 중 계정</div></div>' +
-      '<div><div class="k">가족 명의</div><div class="v">' + family + '</div><div class="s">앱을 옮길 때 함께 옮길 계정</div></div>' +
+      '<div><div class="k">가족 명의</div><div class="v">' + family + '</div><div class="s">가족 이름으로 된 계정</div></div>' +
       '<div><div class="k">비용이 드는 계정</div><div class="v">' + live.filter(function (a) { return a.cost && !/^무료/.test(a.cost); }).length + '</div><div class="s">금액은 <a href="#/spend">SPENDING</a></div></div></div>' +
       '<div class="acnote"><b>🔒</b><span>비밀번호 · 인증 코드 · 복구 코드 · API 키는 여기 적지 않습니다 — 비밀번호 관리자에 둡니다. 이 화면은 «무슨 계정이 어디에 있고 무엇에 쓰나» 만 관리합니다.</span></div>';
     // 보기 — 조직도(지메일 갈래, 기본) | 목록(분류별)
@@ -3449,7 +3435,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
       var parLabel = function (x) { return x.name + (x.handle ? " · " + x.handle : ""); };
       var curG = ac && ac.gmail ? gmList.filter(function (g) { return g.id === ac.gmail; })[0] : null;
       var curP = ac && ac.parent ? parList.filter(function (x) { return x.id === ac.parent; })[0] : null;
-      var MIG_LABEL = ["없음", "그대로 옮김", "다시 만듦", "닫기"], MIG_KEY = ["", "move", "remake", "close"];
       openEditor({
         title: ac ? ac.name + " 계정" : "계정 추가",
         fields: [
@@ -3466,8 +3451,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
           { key: "cost", label: "비용", value: ac ? ac.cost || "" : "", placeholder: "예: 무료 / 연 $99 (SPENDING 에 기록)" },
           { key: "gmail", label: "소속 지메일", type: "select", options: [G_NONE].concat(gmList.map(gmLabel)), value: curG ? gmLabel(curG) : G_NONE, hint: "이 계정이 어느 지메일로 가입 · 로그인하는지 — 계정 조직도의 갈래" },
           { key: "parent", label: "위 계정", type: "select", options: [P_NONE].concat(parList.map(parLabel)), value: curP ? parLabel(curP) : P_NONE, hint: "Facebook 페이지 · 광고 계정처럼 다른 계정 아래 달린 것만" },
-          { key: "mig", label: "지메일 옮길 때", type: "select", options: MIG_LABEL, value: ac && ac.mig ? MIG_LABEL[MIG_KEY.indexOf(ac.mig)] || "없음" : "없음" },
-          { key: "to", label: "옮긴 뒤 · 할 일", value: ac ? ac.to || "" : "", placeholder: "예: 계정 이메일만 바꿈 / 소유자 초대 보냄 · 수락 전" },
           { key: "memo", label: "메모 (선택)", value: ac ? ac.memo || "" : "" }
         ],
         onSave: function (v) {
@@ -3477,13 +3460,12 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
           S.accounts = S.accounts || { items: [] };
           var t = ac ? pick(S.accounts.items, ac.id) : { id: uid("acct") };
           if (!t) return;
-          ["name", "kind", "handle", "login", "owner", "project", "purpose", "since", "status", "twoFA", "cost", "memo", "to"].forEach(function (k) { t[k] = String(v[k] || "").trim(); });
+          ["name", "kind", "handle", "login", "owner", "project", "purpose", "since", "status", "twoFA", "cost", "memo"].forEach(function (k) { t[k] = String(v[k] || "").trim(); });
           var g2 = gmList.filter(function (g) { return gmLabel(g) === v.gmail; })[0];
           if ((t.gmail || "") !== (g2 ? g2.id : "")) t.conf = g2 ? "ok" : "unk";   // 오너가 고른 소속은 «확인» 으로 본다
           t.gmail = g2 ? g2.id : "";
           var p2 = parList.filter(function (x) { return parLabel(x) === v.parent; })[0];
           t.parent = p2 ? p2.id : "";
-          t.mig = MIG_KEY[MIG_LABEL.indexOf(v.mig)] || "";
           if (!ac) S.accounts.items = S.accounts.items.concat([t]);
           saveAccounts(); render();
         },
