@@ -1280,7 +1280,31 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
   }
 
   /* ============ feed (read-only; written by WMW/공통/HQ/collect.js) ============ */
-  function fItems(key) { return (F[key] && Array.isArray(F[key].items)) ? F[key].items : []; }
+  function fRaw(key) { return (F[key] && Array.isArray(F[key].items)) ? F[key].items : []; }
+  /* 보관된 프로젝트 — 앱 사이드바의 «프로젝트 · X» 묶음에 살아 있는 세션이 하나도 없으면(모두 보관) 그 프로젝트를 숨긴다 (12-17 오너).
+   * feed/sessions 의 groups · sessions 는 중계가 보관 세션을 빼고 올리므로 여기서는 빈 묶음만 찾는다. 이름은 띄어쓰기 · 기호를 빼고 견준다 */
+  var PROJ_ARCH_KEYS = ["projects", "launch", "timeline", "releases"];
+  function archNorm(x) { return String(x || "").toLowerCase().replace(/[^0-9a-z\uAC00-\uD7A3]/g, ""); }
+  function archivedProjects() {
+    var fsd = F.sessions;
+    if (!fsd || !Array.isArray(fsd.groups) || !Array.isArray(fsd.sessions)) return [];
+    var empty = fsd.groups.filter(function (g) {
+      return /^프로젝트\s*·\s*/.test(g.name || "") && !fsd.sessions.some(function (x) { return x.group === g.id; });
+    }).map(function (g) { return archNorm(String(g.name).replace(/^프로젝트\s*·\s*/, "")); });
+    if (!empty.length) return [];
+    return fRaw("projects").filter(function (p) { return empty.indexOf(archNorm(p.name)) >= 0 || empty.indexOf(archNorm(p.key)) >= 0; });
+  }
+  function fItems(key) {
+    var list = fRaw(key);
+    if (PROJ_ARCH_KEYS.indexOf(key) < 0) return list;
+    var gone = archivedProjects().map(function (p) { return p.key; });
+    return gone.length ? list.filter(function (x) { return gone.indexOf(x.key || x.project) < 0; }) : list;
+  }
+  function archivedNoteHTML() {
+    var gone = archivedProjects();
+    return gone.length ? '<p class="asof" style="margin:10px 0 0;white-space:normal">보관된 프로젝트 ' + gone.length + "개는 숨겼습니다 — " +
+      esc(gone.map(function (p) { return p.name || p.key; }).join(" · ")) + " (앱에서 세션을 모두 보관)</p>" : "";
+  }
   function pName(key) {
     var list = (F.meta && F.meta.projects) || [];
     for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i].name;
@@ -1288,7 +1312,8 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
   }
   function pKeys() {
     var list = (F.meta && F.meta.projects) || [];
-    if (list.length) return list.map(function (p) { return p.key; });
+    var gone = archivedProjects().map(function (p) { return p.key; });   // 보관된 프로젝트는 Flow 칩 · 활동표에서도 뺀다 (12-17)
+    if (list.length) return list.map(function (p) { return p.key; }).filter(function (k) { return gone.indexOf(k) < 0; });
     return fItems("projects").map(function (p) { return p.key; });
   }
   function kst(iso, withTime) {
@@ -2505,6 +2530,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     if (route.id) return renderProjectDetail(route.id);
     // 출시 현황(옛 Launch) 을 맨 위에 — 자료가 없으면 그 칸은 비운다
     var launch = fItems("launch").length ? '<section class="sec" style="margin:0 0 28px">' + renderLaunch() + "</section>" : "";
+    launch += archivedNoteHTML();
     return launch + '<div class="sec-head"><span class="eyebrow">All Projects · ' + S.projects.length + "</span>" +
       '<button class="mini" data-act="project-new">프로젝트 추가</button></div>' + projectCards();
   }
@@ -4074,7 +4100,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
    * → 게시해도 열어 둔 화면에 옛 판이 남았다(12-15 오너 «아직 잘리고 옆으로 넘겨야»). 이 페이지를 저장 무시하고 다시 받아
    * (cache:'reload' — 브라우저 저장본도 새 판으로 바뀜) PAGE_VER 가 다르면 다시 불러온다. 편집 창이 열려 있으면 기다린다.
    * 2분마다 · 화면에 돌아올 때 본다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-  var PAGE_VER = "2026-12-15e";
+  var PAGE_VER = "2026-12-17a";
   var verChecked = 0;
   function checkNewPage() {
     if (Date.now() - verChecked < 60 * 1000 || !window.fetch) return;
