@@ -850,15 +850,14 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     <nav class="menu" id="menu">
       <a href="#/home" data-view="home"><i>01</i>Home</a>
       <a href="#/flow" data-view="flow"><i>02</i>Flow</a>
-      <a href="#/content" data-view="content"><i>03</i>Content</a>
-      <a href="#/projects" data-view="projects"><i>04</i>Projects</a>
-      <a href="#/ai" data-view="ai"><i>05</i>AI</a>
-      <a href="#/rules" data-view="rules"><i>06</i>Rules</a>
-      <a href="#/company" data-view="company"><i>07</i>Company</a>
-      <a href="#/knowledge" data-view="knowledge"><i>08</i>Knowledge</a>
-      <a href="#/spend" data-view="spend"><i>09</i>Spending</a>
-      <a href="#/accounts" data-view="accounts"><i>10</i>Accounts</a>
-      <a href="#/settings" data-view="settings"><i>11</i>Settings</a>
+      <a href="#/projects" data-view="projects"><i>03</i>Projects</a>
+      <a href="#/ai" data-view="ai"><i>04</i>AI</a>
+      <a href="#/rules" data-view="rules"><i>05</i>Rules</a>
+      <a href="#/company" data-view="company"><i>06</i>Company</a>
+      <a href="#/knowledge" data-view="knowledge"><i>07</i>Knowledge</a>
+      <a href="#/spend" data-view="spend"><i>08</i>Spending</a>
+      <a href="#/accounts" data-view="accounts"><i>09</i>Accounts</a>
+      <a href="#/settings" data-view="settings"><i>10</i>Settings</a>
     </nav>
     <div class="rail-foot">
       <div class="conn"><span class="dot" id="connDot"></span><span id="connText">연결 확인 중</span></div>
@@ -3195,7 +3194,8 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     // «Sessions» 메뉴는 세션 별자리 탭과 겹쳐 뺐다 (2026-11-18 오너 «겹치는 거 없애자») — 예전 주소는 별자리로
     // «Decisions» 는 12-05 오너 «어차피 다시 안 봐» 로 화면에서 뺐다 — 자료 · 코드는 남김
     if (v === "decide") v = "home";
-    if (v === "launch") v = "projects";   // 12-15 Launch 는 Projects 맨 위 «출시 현황» 으로 합쳤다
+    if (v === "launch") v = "projects";
+    if (v === "content") v = "home";   // 12-18 오너 «Content 빼고 당겨» — 단계가 전부 추정 · Flow 타임라인과 겹침, 코드 · 자료는 남김   // 12-15 Launch 는 Projects 맨 위 «출시 현황» 으로 합쳤다
     if (v === "sessions") { if (window.top === window) location.replace("/admin/#sessions"); v = "home"; }
     if (!TITLES[v]) v = "home";
     return { view: v, id: parts[1] ? decodeURIComponent(parts[1]) : null };
@@ -4118,7 +4118,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
    * → 게시해도 열어 둔 화면에 옛 판이 남았다(12-15 오너 «아직 잘리고 옆으로 넘겨야»). 이 페이지를 저장 무시하고 다시 받아
    * (cache:'reload' — 브라우저 저장본도 새 판으로 바뀜) PAGE_VER 가 다르면 다시 불러온다. 편집 창이 열려 있으면 기다린다.
    * 2분마다 · 화면에 돌아올 때 본다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-  var PAGE_VER = "2026-12-18b";
+  var PAGE_VER = "2026-12-18c";
   var verChecked = 0;
   function checkNewPage() {
     if (Date.now() - verChecked < 60 * 1000 || !window.fetch) return;
