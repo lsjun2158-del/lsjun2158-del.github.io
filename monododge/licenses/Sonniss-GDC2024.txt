@@ -1,0 +1,20 @@
+Mono Dodge — sound effects
+
+Some sound effects (files named sn*.ogg) are cut and edited from the
+Sonniss #GameAudioGDC 2024 bundle (https://sonniss.com/gameaudiogdc),
+used under the Sonniss #GameAudioGDC Bundle Licensing Agreement:
+royalty-free use and modification in commercial projects, no attribution
+required. The sound effects may not be sold or redistributed on their own
+(only as part of this game) and may not be used to train AI.
+Copyright in the original recordings remains with their respective owners.
+
+Source packs: CB Sounddesign - Activation 2 · BluezoneCorp - Futuristic User
+Interface / Stone Impact / Modern Cinematic Impact · Rescopic Sound - Sci-Fi
+Energy Weapons / Distinct Whooshes / User Interaction · Doex Studio - 90s Anime
+SFX Pack / Qantum UI · Rogue Waves - Anime Studio / Kawaii UI · Sonic Bat -
+Videogame Foley Essentials Vol. II · Mechanical Wave - Glass / Cinematic Feel /
+Sound Effects Collection / Torturing Metal · Justsoundeffects - Melee Weapons ·
+Rescopic Sound - Parallax · Orbital Emitter - Cinematic Transitions for Editors
+Volume 2 · Chupapsound - Essential Scifi · BluezoneCorp - High Voltage / Sci Fi
+Weapon / Designed Water · InMotionAudio - Electromagnesis · DavidDumais -
+Robotic Creatures Sound FX.
