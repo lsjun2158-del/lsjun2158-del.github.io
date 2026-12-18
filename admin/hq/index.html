@@ -491,6 +491,8 @@ select.sel{
 .dstate.decided{color:var(--ok)} .dstate.later{color:var(--warn)} .dstate.dropped{color:var(--bad)}
 
 /* ---------- flow ---------- */
+.archtag{display:inline-block; margin-left:8px; padding:1px 6px; border-radius:4px; border:1px solid var(--line); font:500 10.5px var(--mono); color:var(--muted); vertical-align:2px; white-space:nowrap}
+.lcard.arch{opacity:.55}
 .heat{display:grid; gap:3px; grid-template-columns:var(--lw,104px) repeat(var(--n,21),minmax(0,1fr)); align-items:center}
 .heat .lbl{font-size:11.5px; line-height:1.25; color:var(--muted); overflow-wrap:anywhere; padding-right:6px}
 .heat .lbl.tot{color:var(--text); font-weight:600}
@@ -1283,7 +1285,6 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
   function fRaw(key) { return (F[key] && Array.isArray(F[key].items)) ? F[key].items : []; }
   /* 보관된 프로젝트 — 앱 사이드바의 «프로젝트 · X» 묶음에 살아 있는 세션이 하나도 없으면(모두 보관) 그 프로젝트를 숨긴다 (12-17 오너).
    * feed/sessions 의 groups · sessions 는 중계가 보관 세션을 빼고 올리므로 여기서는 빈 묶음만 찾는다. 이름은 띄어쓰기 · 기호를 빼고 견준다 */
-  var PROJ_ARCH_KEYS = ["projects", "launch", "timeline", "releases"];
   function archNorm(x) { return String(x || "").toLowerCase().replace(/[^0-9a-z\uAC00-\uD7A3]/g, ""); }
   function archivedProjects() {
     var fsd = F.sessions;
@@ -1294,15 +1295,12 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     if (!empty.length) return [];
     return fRaw("projects").filter(function (p) { return empty.indexOf(archNorm(p.name)) >= 0 || empty.indexOf(archNorm(p.key)) >= 0; });
   }
-  function fItems(key) {
-    var list = fRaw(key);
-    if (PROJ_ARCH_KEYS.indexOf(key) < 0) return list;
-    var gone = archivedProjects().map(function (p) { return p.key; });
-    return gone.length ? list.filter(function (x) { return gone.indexOf(x.key || x.project) < 0; }) : list;
-  }
+  function fItems(key) { return fRaw(key); }
+  function isArchivedKey(k) { return archivedProjects().some(function (p) { return p.key === k; }); }
+  var ARCH_TAG = '<span class="archtag">보관됨</span>';
   function archivedNoteHTML() {
     var gone = archivedProjects();
-    return gone.length ? '<p class="asof" style="margin:10px 0 0;white-space:normal">보관된 프로젝트 ' + gone.length + "개는 숨겼습니다 — " +
+    return gone.length ? '<p class="asof" style="margin:10px 0 0;white-space:normal">보관된 프로젝트 ' + gone.length + "개는 «보관됨» 으로 맨 뒤에 흐리게 둡니다 — " +
       esc(gone.map(function (p) { return p.name || p.key; }).join(" · ")) + " (앱에서 세션을 모두 보관)</p>" : "";
   }
   function pName(key) {
@@ -1312,8 +1310,8 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
   }
   function pKeys() {
     var list = (F.meta && F.meta.projects) || [];
-    var gone = archivedProjects().map(function (p) { return p.key; });   // 보관된 프로젝트는 Flow 칩 · 활동표에서도 뺀다 (12-17)
-    if (list.length) return list.map(function (p) { return p.key; }).filter(function (k) { return gone.indexOf(k) < 0; });
+    var gone = archivedProjects().map(function (p) { return p.key; });   // 보관된 프로젝트는 «보관됨» 으로 맨 뒤 (12-18)
+    if (list.length) { var ks = list.map(function (p) { return p.key; }); return ks.filter(function (k) { return gone.indexOf(k) < 0; }).concat(ks.filter(function (k) { return gone.indexOf(k) >= 0; })); }
     return fItems("projects").map(function (p) { return p.key; });
   }
   function kst(iso, withTime) {
@@ -1388,7 +1386,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     return '<div class="chips">' + ["all"].concat(pKeys()).map(function (k) {
       var n = counts ? (k === "all" ? Object.keys(counts).reduce(function (s, x) { return s + counts[x]; }, 0) : counts[k] || 0) : 0;
       return '<button data-act="' + act + '" data-id="' + esc(k) + '" aria-pressed="' + (cur === k) + '">' +
-        esc(k === "all" ? "전체" : pName(k)) + (n ? "<em>" + n + "</em>" : "") + "</button>";
+        esc(k === "all" ? "전체" : pName(k)) + (k !== "all" && isArchivedKey(k) ? " · 보관됨" : "") + (n ? "<em>" + n + "</em>" : "") + "</button>";
     }).join("") + "</div>";
   }
 
@@ -1724,11 +1722,12 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
     var h = '<div class="sec-head" style="flex-wrap:wrap"><span class="eyebrow">출시 현황 · ' + items.length + "</span>" + asOfHTML() + "</div>";
     if (!items.length) return h + '<p class="empty">출시 자료가 없습니다. 수집기가 feed/launch 를 채우면 여기에 나타납니다.</p>';
     items.sort(function (a, b) {
-      return (isPublic(b) - isPublic(a)) || String((b.latest && b.latest.at) || "").localeCompare(String((a.latest && a.latest.at) || ""));
+      return (isArchivedKey(a.key) - isArchivedKey(b.key)) || (isPublic(b) - isPublic(a)) || String((b.latest && b.latest.at) || "").localeCompare(String((a.latest && a.latest.at) || ""));
     });
     return h + liveBarHTML() + '<div class="lcards">' + items.map(function (p) {
       var l = p.latest;
-      return '<div class="lcard' + (isPublic(p) ? " live" : "") + '"><div class="top"><h3>' + esc(p.name || pName(p.key)) + "</h3>" +
+      var arch = isArchivedKey(p.key);
+      return '<div class="lcard' + (isPublic(p) ? " live" : "") + (arch ? " arch" : "") + '"><div class="top"><h3>' + esc(p.name || pName(p.key)) + (arch ? ARCH_TAG : "") + "</h3>" +
         (p.version ? '<span class="ver">v' + esc(String(p.version).replace(/^v/, "")) + "</span>" : "") + "</div>" + storeBadge(p) + steamHTML(p) +
         (l ? '<div class="lrel">최신 릴리스 ' + (l.url ? '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener">' + esc(l.tag) + "</a>" : "<b>" + esc(l.tag) + "</b>") +
           ' <span class="asof">' + esc(kst(l.at, true)) + " · " + esc(ago(l.at)) + "</span>" + (l.subject ? "<p>" + esc(l.subject) + "</p>" : "") + "</div>"
@@ -2352,7 +2351,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
         }, true);
       }
       keys.forEach(function (k) {
-        grid += row(pName(k), function (d) { return { r: (d.reports || {})[k] || 0, c: (d.commits || {})[k] || 0 }; });
+        grid += row(pName(k) + (isArchivedKey(k) ? " · 보관됨" : ""), function (d) { return { r: (d.reports || {})[k] || 0, c: (d.commits || {})[k] || 0 }; });
       });
       grid += "</div>";
       h += grid +
@@ -4100,7 +4099,7 @@ body.sdragging{user-select:none; -webkit-user-select:none; cursor:grabbing}
    * → 게시해도 열어 둔 화면에 옛 판이 남았다(12-15 오너 «아직 잘리고 옆으로 넘겨야»). 이 페이지를 저장 무시하고 다시 받아
    * (cache:'reload' — 브라우저 저장본도 새 판으로 바뀜) PAGE_VER 가 다르면 다시 불러온다. 편집 창이 열려 있으면 기다린다.
    * 2분마다 · 화면에 돌아올 때 본다. 고칠 때마다 PAGE_VER 를 바꾼다 */
-  var PAGE_VER = "2026-12-17a";
+  var PAGE_VER = "2026-12-18a";
   var verChecked = 0;
   function checkNewPage() {
     if (Date.now() - verChecked < 60 * 1000 || !window.fetch) return;
