@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도단도단</title>
+<meta name="description" content="둘이 함께 사는 작은 집, 커플앱 도단도단. 예시 커플의 휴대폰으로 먼저 눌러 보는 체험판이에요.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3ecdf">
+<link rel="canonical" href="https://welcomemyworld.dev/dodandodan/demo/">
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="도단도단">
+<meta property="og:type" content="website"><meta property="og:site_name" content="도단도단"><meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://welcomemyworld.dev/dodandodan/demo/"><meta property="og:title" content="도단도단"><meta property="og:description" content="둘이 함께 사는 작은 집">
+<meta property="og:image" content="https://welcomemyworld.dev/dodandodan/demo/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="밤에 창문과 간판에 불이 켜진 3D 집">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Pretendard;font-weight:400;src:url(Pretendard-Regular.woff2)}
+@font-face{font-family:Pretendard;font-weight:700;src:url(Pretendard-Bold.woff2)}
+:root{color-scheme:light dark;--wall:light-dark(#f3ecdf,#262019);--ink:light-dark(#3f3a38,#fffdf8);--soft:light-dark(#645d59,#ddd0ba);--key:light-dark(#3f3a38,#fffdf8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.5 Pretendard,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;align-items:center;gap:12px 24px;padding:14px max(3vw,16px)}
+h1{font-size:20px;line-height:1.3;margin:0;font-weight:700}
+header p{margin:0;color:var(--soft)}
+header>div{flex:1}
+button{font:700 14px/1 Pretendard,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid #86693a;outline-offset:2px}
+#reset,#pen{box-shadow:inset 0 0 0 1.5px var(--key);flex:none}
+#gear,#edit,#talk,#bell,#pen{position:relative;display:none;padding:0;width:44px;place-items:center}
+main{flex:1;display:flex;justify-content:center;gap:clamp(16px,5vw,72px);padding:0 16px 18px;min-height:0;position:relative}
+figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;flex:0 1 390px;min-height:0}
+.body{flex:1;min-height:0;width:100%;max-height:844px;background:#3f3a38;border-radius:44px;padding:9px;box-shadow:0 22px 50px #3f3a3844}
+iframe{width:100%;height:100%;border:0;border-radius:35px;background:#FFFDF8;display:block}
+#wait{position:absolute;inset:0;margin:auto;width:max-content;max-width:88%;height:max-content;padding:14px 22px;border-radius:99px;background:#ffffff;color:#3f3a38;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 8px 24px #3f3a3833}
+.on #wait{display:none}
+@media(max-width:699px){
+header{padding:8px 12px;gap:8px}header>div{display:none}
+#reset{margin-right:auto}
+body[data-show=a]:has(figure:nth-of-type(1).settings) #gear,body[data-show=b]:has(figure:nth-of-type(2).settings) #gear,body[data-show=a]:has(figure:nth-of-type(1).edit) #edit,body[data-show=b]:has(figure:nth-of-type(2).edit) #edit,body[data-show=a]:has(figure:nth-of-type(1).talk) #talk,body[data-show=b]:has(figure:nth-of-type(2).talk) #talk,body[data-show=a]:has(figure:nth-of-type(1).bell) #bell,body[data-show=b]:has(figure:nth-of-type(2).bell) #bell,body[data-show=a]:has(figure:nth-of-type(1).pen) #pen,body[data-show=b]:has(figure:nth-of-type(2).pen) #pen{display:grid}
+body[data-show=a]:has(figure:nth-of-type(1).word) #talk::after,body[data-show=b]:has(figure:nth-of-type(2).word) #talk::after,body[data-show=a]:has(figure:nth-of-type(1).news) #bell::after,body[data-show=b]:has(figure:nth-of-type(2).news) #bell::after{content:"";position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:#f07f6a;box-shadow:0 0 0 1.5px var(--wall)}
+main{padding:0}figure{flex:1;display:none}.body{padding:0;border-radius:0;max-height:none;box-shadow:none}iframe{border-radius:0}
+[data-show=a] figure:nth-of-type(1),[data-show=b] figure:nth-of-type(2){display:flex}}
+</style></head><body>
+<header><button id="reset">처음으로</button>
+<div><h1>도단도단 체험판</h1><p>한쪽에서 적으면 다른 휴대폰에 바로 나타납니다. 적은 내용은 이 창 안에만 있고, 새로 고치거나 닫으면 사라집니다. 로그인 칸에는 아무 이메일이나 적어도 됩니다.</p></div>
+<button id="edit" aria-label="꾸미기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 .9-4L15.8 5.1c.7-.7 1.7-.7 2.4 0l.7.7c.7.7.7 1.7 0 2.4L9 18.100 5 19Z"/><path d="m13.9 7 3.1 3.1"/></svg></button>
+<button id="pen" aria-label="일기 글씨체"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7.400V5.600h12v1.800M12 5.600v12.800M9.600 18.400h4.800"/></svg></button>
+<button id="talk" aria-label="대화하기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.800c-4.600 0-8.200 2.900-8.200 6.600 0 2.200 1.200 4.100 3.200 5.300l-.4 3.100 3.500-1.900c.6.1 1.200.1 1.900.1 4.600 0 8.200-2.900 8.200-6.600S16.600 4.800 12 4.800Z"/><path stroke-width="2.4" d="M8.700 11.500h.01M12 11.500h.01M15.300 11.500h.01"/></svg></button>
+<button id="bell" aria-label="알림"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 10.200a5.4 5.4 0 0 1 10.8 0c0 5 2 6.200 2 6.200H4.600s2-1.200 2-6.200Z"/><path d="M10 19.400c.5.7 1.200 1 2 1s1.500-.3 2-1"/></svg></button>
+<button id="gear" aria-label="설정"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9.100a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 0 0 0-5.800Z"/><path d="m19 13.600 1.200-.9v-1.400L19 10.400l-.6-1.500.2-1.500-1-1-1.500.2-1.500-.6L13.700 4h-1.400l-.9 2-1.500.6-1.500-.2-1 1 .2 1.500-.6 1.500-2 .9v1.400l2 .9.6 1.500-.2 1.500 1 1 1.500-.2 1.500.6.9 2h1.400l.9-2 1.500-.6 1.500.2 1-1-.2-1.500Z"/></svg></button></header>
+<main><figure><div class="body"><iframe id="a" title="하루의 휴대폰"></iframe></div></figure>
+<figure><div class="body"><iframe id="b" title="단아의 휴대폰"></iframe></div></figure>
+<div id="wait" role="status">앱을 준비하고 있어요</div></main>
+<script src="shell.js"></script></body></html>
