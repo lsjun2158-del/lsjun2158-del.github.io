@@ -115,8 +115,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ===== @electric-sql/pglite
+License: Apache-2.0
 
 ===== onnxruntime-web
+License: MIT
 
 ===== @tanstack/react-query
 MIT License
